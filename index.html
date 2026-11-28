@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대리티켓팅 진행 현황</title>
+<meta name="description" content="대리티켓팅 접수 진행 현황을 실시간으로 확인하세요.">
+<meta name="theme-color" content="#3d3df5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎫%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="gh">
+ <div class="in hd">
+  <div class="brand"><img id="logo" alt="" hidden><div><h1 id="title"></h1><p class="sub" id="tag"></p></div></div>
+  <div class="clock"><b id="clk"></b><span id="upd"></span><button id="refresh">새로고침</button></div>
+ </div>
+ <nav class="in tabs" id="tools"></nav>
+</header>
+<div class="wrap">
+<div class="bar" id="bar" hidden>
+ <div class="st" id="mode"></div>
+ <button class="pri" data-act="save">깃허브에 저장</button>
+ <button data-act="add">공연 추가</button>
+ <button data-act="links">링크·공지</button>
+ <button data-act="key">깃허브 키 설정</button>
+ <button data-act="dl">index.html 다운로드</button>
+ <button data-act="reset">초기화</button>
+ <button data-act="exit">나가기</button>
+ <button class="dng" data-act="logout">로그아웃</button>
+</div>
+ <section class="hero" id="notice">
+  <div class="ht"><span class="pill">안내 사항</span><p id="noticeText"></p></div>
+  <nav class="links" id="links"></nav>
+  <button class="adm" data-act="links" hidden>수정</button>
+ </section>
+ <div class="ls"><h2>공연 목록 <em id="cnt">0</em></h2><input id="q" type="search" placeholder="공연명 검색"></div>
+ <main class="grid" id="list"></main>
+</div>
+<footer><p id="foot">실시간 진행 현황판 · 문의는 카카오톡 또는 트위터(X)를 이용해 주세요.</p></footer>
+
+<div class="toast" id="toast" hidden></div>
+<dialog id="loginD">
+ <h2>관리자 키 로그인</h2>
+ <p>GitHub Personal Access Token을 입력하면 저장 시 같은 주소의 고객 화면에 반영돼요. 키는 이 기기의 브라우저에만 저장돼요.</p>
+ <label>깃허브 아이디<input id="lo" autocomplete="off"></label>
+ <label>저장소 이름<input id="lr" autocomplete="off"></label>
+ <label>관리자 키 (GitHub Token)<input id="lt" type="password" autocomplete="off"></label>
+ <div class="dr"><button id="loginTest">키 없이 미리보기</button><button class="pri" id="loginOk">관리자 키로 로그인</button></div>
+</dialog>
+
+<dialog id="showD">
+ <h2 id="showT"></h2>
+ <label>공연명 *<input id="sn"></label>
+ <label>예매처 (선택)<input id="sv"></label>
+ <label>회차 / 일정 (선택)<input id="sd"></label>
+ <label>선예매 상태<select id="sp" class="sel"></select></label>
+ <label>일반예매 상태<select id="sg" class="sel"></select></label>
+ <label>한줄 안내 메모 (선택)<input id="sm"></label>
+ <label>포스터 사진 올리기 (선택)<input id="sf" type="file" accept="image/*"></label>
+ <label>또는 이미지 주소 / 저장소 파일 이름<input id="sposter" placeholder="https://… 또는 posters/a.jpg"></label>
+ <img id="spv" class="pv" alt="" hidden>
+ <div class="dr" style="margin-top:8px"><button type="button" id="spx">포스터 지우기</button></div>
+ <div class="dr"><button data-close>취소</button><button class="pri" id="showOk">적용</button></div>
+</dialog>
+
+<dialog id="linksD">
+ <h2>링크 및 공지 설정</h2>
+ <label>사이트 제목<input id="lti"></label>
+ <label>부제 (제목 아래 한 줄)<input id="ltg" placeholder="실시간 현황 확인"></label>
+ <label>로고 이미지 (이미지 주소 또는 저장소에 올린 파일 이름)<input id="llg" placeholder="logo.png"></label>
+ <label>카카오톡 링크 (오픈채팅 / 채널 URL)<input id="lk" placeholder="https://"></label>
+ <label>트위터(X) 링크<input id="lx" placeholder="https://"></label>
+ <label>접수 양식(구글 폼) 링크 (선택)<input id="lf" placeholder="https://"></label>
+ <label>신청 접수 주소 (Apps Script 웹앱 URL)<input id="lap" placeholder="https://script.google.com/macros/s/…/exec"></label>
+ <label>상단 안내 공지 문구<textarea id="ln" rows="4"></textarea></label>
+ <div class="dr"><button data-close>취소</button><button class="pri" id="linksOk">적용</button></div>
+</dialog>
+
+<dialog id="applyD">
+ <div id="applyF">
+  <h2 id="applyT"></h2><p id="applyS"></p>
+  <label>구분<select id="ak"></select></label>
+  <label>닉네임 *<input id="an" maxlength="40" autocomplete="off"></label>
+  <label>연락처 * (카카오톡 아이디 또는 트위터 @아이디)<input id="ac" maxlength="80" autocomplete="off"></label>
+  <label>매수<select id="aq"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+  <label>요청사항 (선택)<textarea id="am" rows="2" maxlength="200"></textarea></label>
+  <input class="hp" id="ahp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p id="aerr" style="color:#d6455d;margin:8px 0 0" hidden></p>
+  <div class="dr"><button data-close>취소</button><button class="pri" id="applyOk">신청하기</button></div>
+ </div>
+ <div id="applyDone" class="done" hidden>
+  <h2>신청이 접수됐어요</h2>
+  <p>아래 버튼으로 카카오톡 오픈채팅방에 들어와 닉네임을 남겨 주세요.</p>
+  <a class="go" id="applyKakao" target="_blank" rel="noopener">카카오톡 오픈채팅방 바로가기</a>
+  <div class="dr"><button data-close>닫기</button></div>
+ </div>
+</dialog>
+
+<dialog id="delD">
+ <h2>공연을 목록에서 삭제할까요?</h2>
+ <div class="dr"><button data-close>취소</button><button class="pri dng" id="delOk">삭제</button></div>
+</dialog>
+
+<script id="data" type="application/json">
+{
+ "title": "대리티켓팅 진행 현황",
+ "tagline": "",
+ "logo": "",
+ "notice": "접수 전 접수 양식을 꼭 먼저 작성해 주세요.",
+ "kakao": "",
+ "apply": "",
+ "twitter": "",
+ "form": "",
+ "shows": [
+  {"id":"a1","name":"예시 공연 A","venue":"예매처 이름","date":"12/20(토) 18:00","pre":"open","gen":"wait","memo":"선예매 접수 중이에요."},
+  {"id":"a2","name":"예시 공연 B","venue":"","date":"12/27(토) 14:00","pre":"closed","gen":"standby","memo":""}
+ ]
+}
+</script>
+<script src="app.js"></script>
+</body>
+</html>
